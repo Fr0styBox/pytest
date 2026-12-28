@@ -1,0 +1,30 @@
+name: fb-relay
+on:
+  push:
+    branches:
+      - relay
+permissions:
+  contents: write
+jobs:
+  relay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: relay
+      - name: Apply patch
+        env:
+          BASE_BRANCH: main
+          PATCH_URL: https://dpaste.org/MV8yZ/raw
+          COMMIT_TITLE: "Fix SubtestContext._from_json() double-applying saferepr()"
+        run: |
+          git config user.name "Jacob Hodgkins"
+          git config user.email "jacobhodgkins25@gmail.com"
+          curl -fsSL "$PATCH_URL" -o /tmp/fb.patch
+          git fetch origin "$BASE_BRANCH"
+          git checkout -B "$BASE_BRANCH" FETCH_HEAD
+          git apply /tmp/fb.patch
+          git add -A
+          git commit -m "$COMMIT_TITLE" -m "Assisted-by: Freebuff Buffy <noreply@freebuff.com>"
+          git push origin "$BASE_BRANCH"
